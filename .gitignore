@@ -11,3 +11,5 @@ shared/
 .aws/
 .codex/
 *.log
+.formroom-ai/
+__pycache__/

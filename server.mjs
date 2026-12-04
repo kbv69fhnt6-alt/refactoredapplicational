@@ -3,6 +3,7 @@ import { createReadStream } from 'node:fs';
 import { stat } from 'node:fs/promises';
 import { extname, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { inpaintLocally, localInpaintingAvailable } from './local-ai.mjs';
 
 const root = fileURLToPath(new URL('./public', import.meta.url)).replace(/\/$/, '');
 const key = process.env.OPENAI_API_KEY?.trim();
@@ -27,8 +28,12 @@ function json(response, status, value) {
   response.end(JSON.stringify(value));
 }
 
+function sendImage(response, bytes) {
+  response.writeHead(200, { 'Content-Type': 'image/png', 'Cache-Control': 'no-store' });
+  response.end(bytes);
+}
+
 async function edit(request, response) {
-  if (!key) return json(response, 503, { error: 'Generative edits are not configured on this server.' });
   const origin = request.headers.origin;
   const host = (request.headers['x-forwarded-host'] || request.headers.host || '').split(',')[0].trim();
   if (origin && origin !== 'https://' + host && origin !== 'http://' + host) {
@@ -59,16 +64,32 @@ async function edit(request, response) {
       return json(response, 400, { error: 'The edit upload could not be read.' });
     }
     const prompt = String(input.get('prompt') || '').trim();
+    const local = input.get('provider') === 'local';
     const source = input.get('image');
     const reference = input.get('reference');
     const mask = input.get('mask');
     const mode = String(input.get('mode') || 'image');
     const outputSize = String(input.get('size') || 'auto');
-    if (!Object.hasOwn(descriptions, mode) || !sizes.has(outputSize) || !prompt || prompt.length > 1200 || !source?.size || !mime.has(source.type) ||
+    if (!Object.hasOwn(descriptions, mode) || !sizes.has(outputSize) || (!local && !prompt) || prompt.length > 1200 || !source?.size || !mime.has(source.type) ||
       (reference && (!reference.size || reference.size > 8 * 1024 * 1024 || !mime.has(reference.type))) ||
       (['fill', 'expand'].includes(mode) && !mask) || (mask && (!mask.size || mask.type !== 'image/png'))) {
       return json(response, 400, { error: 'Check the prompt and image formats, then try again.' });
     }
+
+    if (local) {
+      if (!['fill', 'expand'].includes(mode) || source.type !== 'image/png' || reference) {
+        return json(response, 400, { error: 'Local AI supports PNG fill and expansion.' });
+      }
+      if (!localInpaintingAvailable()) {
+        return json(response, 503, { error: 'Local AI is not installed on this server.' });
+      }
+      try {
+        return sendImage(response, await inpaintLocally(source, mask, mode));
+      } catch {
+        return json(response, 502, { error: 'Local AI could not render this area. Try a smaller selection or margin.' });
+      }
+    }
+    if (!key) return json(response, 503, { error: 'OpenAI is not configured on this server.' });
 
     const body = new FormData();
     body.set('model', imageModel);
@@ -107,8 +128,7 @@ async function edit(request, response) {
     const result = await provider.json();
     const encoded = result.data?.[0]?.b64_json;
     if (!encoded) return json(response, 502, { error: 'The image provider returned no image.' });
-    response.writeHead(200, { 'Content-Type': 'image/png', 'Cache-Control': 'no-store' });
-    response.end(Buffer.from(encoded, 'base64'));
+    sendImage(response, Buffer.from(encoded, 'base64'));
   } catch (error) {
     console.warn('Image provider request failed:', error.name);
     if (!response.headersSent) json(response, 502, { error: 'Could not reach the image provider within the allotted time.' });
@@ -123,7 +143,9 @@ const server = http.createServer(async (request, response) => {
   response.setHeader('Content-Security-Policy', "default-src 'self'; img-src 'self' blob: data:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'self'");
   try {
     const path = decodeURIComponent(new URL(request.url, 'http://local').pathname);
-    if (path === '/api/config' && request.method === 'GET') return json(response, 200, { generativeEdits: Boolean(key) });
+    if (path === '/api/config' && request.method === 'GET') {
+      return json(response, 200, { generativeEdits: Boolean(key), localInpainting: localInpaintingAvailable() });
+    }
     if (path === '/api/edit' && request.method === 'POST') return await edit(request, response);
     if (request.method !== 'GET' && request.method !== 'HEAD') return json(response, 405, { error: 'Method not allowed.' });
     const filename = resolve(root, '.' + (path === '/' ? '/index.html' : path));

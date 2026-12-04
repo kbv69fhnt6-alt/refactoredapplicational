@@ -24,7 +24,18 @@ Use photos or videos you have permission to edit. The studio asks users to confi
 
 ## Generative photo edits
 
-Supply `OPENAI_API_KEY` to the server and run `npm start`. The app reads server environment variables or an ignored `.env.local` file. The default model is `gpt-image-1.5`. To use another compatible image-editing model, set `OPENAI_IMAGE_MODEL`.
+For fill and expansion without an API key, install the local LaMa model and restart the studio. Setup requires Python 3 with `venv`, `curl`, and `sha256sum`. It downloads about 208 MB of model data plus the Python dependencies into the ignored `.formroom-ai` directory.
+
+```sh
+npm run setup:local-ai
+npm start
+```
+
+With local AI enabled, **Generative fill** reconstructs the selected region from its surroundings and **Generative expansion** extends the scene into the selected margins. The model runs on the server hosting the studio. The surrounding photo guides both operations. The local model handles image context only and has no prompt input. [Model source and license](https://huggingface.co/Carve/LaMa-ONNX)
+
+### OpenAI prompt editing
+
+Supply `OPENAI_API_KEY` to the server and run `npm start`. The app reads server environment variables or an ignored `.env.local` file. When configured, OpenAI powers prompt-driven fill and expansion, outfit and pose edits, and the general prompt editor. The default model is `gpt-image-1.5`. To use another compatible image-editing model, set `OPENAI_IMAGE_MODEL`.
 
 - In **Fill**, select **Generative fill**, drag a rectangle over the target area, and describe the replacement. The studio blends the result inside the selection and keeps the rest of the photo.
 - In **Expand**, select the edges and margin, then choose **Generative expansion**. Describe the surroundings to add. The studio keeps the source photo in place and adds the generated margins.

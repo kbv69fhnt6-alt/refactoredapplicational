@@ -17,3 +17,5 @@ jobs:
         with:
           node-version: 22
       - run: npm run check
+      - run: python3 -m py_compile scripts/inpaint.py
+      - run: sh -n scripts/setup-local-ai.sh

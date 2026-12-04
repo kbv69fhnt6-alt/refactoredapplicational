@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "start": "node --env-file-if-exists=.env.local server.mjs",
-    "check": "node --check public/studio.js && node --check public/editor.js && node --check server.mjs && node --check public/generative.js && node --check public/icons.js"
+    "check": "node --check public/studio.js && node --check public/editor.js && node --check server.mjs && node --check public/generative.js && node --check public/icons.js && node --check local-ai.mjs",
+    "setup:local-ai": "sh scripts/setup-local-ai.sh"
   },
   "engines": {
     "node": ">=22"

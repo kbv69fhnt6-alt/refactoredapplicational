@@ -25,7 +25,7 @@ const demo = {
 
 const state = {
   title: 'Sandstone Editorial', assets: [demo], active: demo, tool: 'inspect', tab: 'inspect', zoom: 1,
-  compare: false, busy: false, configured: false, analysis: null, database: null, brushSize: 72,
+  compare: false, busy: false, configured: false, localInpainting: false, analysis: null, database: null, brushSize: 72,
   fillSelecting: false, fillDrag: null, brushStrength: 62, color: '#556747', cloneAnchor: null, stroke: null, working: null, previewGrade: null
 };
 let toastTimer, saveTimer, videoFrame, saveQueue = Promise.resolve();
@@ -499,6 +499,19 @@ function openGenerator(mode, startingPrompt = '', options = {}) {
   if (state.busy) return;
   if (!canEditPhoto()) { toast('Capture a frame before using generative photo edits.'); return; }
   const title = { expand: 'Generative expansion', outfit: 'Change outfit', pose: 'Change pose', fill: 'Generative fill', image: 'Edit with a prompt' }[mode];
+  if (!state.configured && state.localInpainting && ['fill', 'expand'].includes(mode)) {
+    const instruction = mode === 'fill'
+      ? 'The local AI model reconstructs the selection from the surrounding photo.'
+      : 'The local AI model extends the surrounding photo into the selected margins.';
+    modal(title, '<p class="muted">' + instruction + ' Your photo is processed in this workspace.</p>' +
+      '<div class="dialog-actions"><button class="secondary" data-close>Cancel</button>' +
+      '<button class="primary" type="button" id="run-local-ai">' + icon('sparkles') + ' Generate edit</button></div>');
+    $('run-local-ai').addEventListener('click', () => {
+      dialog.close();
+      void generate(mode, '', null, { ...options, provider: 'local' });
+    });
+    return;
+  }
   if (!state.configured) {
     modal(title, '<p class="muted">Connect an image-editing service to use generative prompts and reference photos. ' +
       'Local prompts such as “add warmth and enhance texture” or “expand 15%” work immediately.</p>' +
@@ -545,6 +558,7 @@ async function generate(mode, prompt, reference, options) {
       body.append('reference', reference);
     }
     body.append('mode', mode);
+    if (options.provider) body.append('provider', options.provider);
     body.append('prompt', prompt);
     const response = await fetch('/api/edit', { method: 'POST', body });
     if (!response.ok) {
@@ -556,7 +570,7 @@ async function generate(mode, prompt, reference, options) {
       const bitmap = finishGenerativeEdit(original, await loadImage(output), payload);
       if (state.active === inputAsset) {
         const action = mode === 'expand' ? 'AI expansion' : mode === 'fill' ? 'AI fill' : 'Generative edit';
-        commit({ bitmap, grade: baseGrade() }, action + ' · ' + prompt);
+        commit({ bitmap, grade: baseGrade() }, prompt ? action + ' · ' + prompt : action + ' · Local model');
       }
     } finally {
       URL.revokeObjectURL(output);
@@ -839,7 +853,7 @@ $('inspector-content').addEventListener('click', event => {
     case 'cancel-selection': clearFillSelection(); renderInspector(); break;
     case 'pick-source': clearFillSelection(); renderInspector(); state.picking = true; toast('Click the area you want to sample.'); break;
     case 'generate': {
-      if (value === 'fill' && state.configured && canEditPhoto()) {
+      if (value === 'fill' && (state.configured || state.localInpainting) && canEditPhoto()) {
         state.compare = false;
         state.fillSelecting = true;
         cursorRing.hidden = true;
@@ -1006,7 +1020,9 @@ video.addEventListener('error', () => { if (!canEditPhoto()) toast('This clip co
 
 fetch('/api/config').then(response => response.json()).then(config => {
   state.configured = config.generativeEdits;
+  state.localInpainting = config.localInpainting;
   if (state.configured) $('privacy').textContent = 'Local editing · AI sharing by request';
+  else if (state.localInpainting) $('privacy').textContent = 'AI edits run in this workspace';
 }).catch(() => {});
 renderTools();
 renderLibrary();
