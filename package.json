@@ -1,0 +1,13 @@
+{
+  "name": "formroom-studio",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node --env-file-if-exists=.env.local server.mjs",
+    "check": "node --check public/studio.js && node --check public/editor.js && node --check server.mjs && node --check public/generative.js && node --check public/icons.js"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

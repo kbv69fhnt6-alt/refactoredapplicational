@@ -1,0 +1,36 @@
+const drawings = {
+  logo: '<path d="M5 10V5h5m4 0h5v5m0 4v5h-5m-4 0H5v-5"/><path d="m7.5 14.5 3.3-5 2.2 3 1.2-1.7 2.3 3.7z"/>',
+  folder: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M3 11h18"/>',
+  chevronDown: '<path d="m6 9 6 6 6-6"/>',
+  help: '<circle cx="12" cy="12" r="9"/><path d="M9.4 9a2.7 2.7 0 1 1 4.5 2c-1.2.9-1.9 1-1.9 2.5m0 3h.01"/>',
+  upload: '<path d="M12 16V4m-4 4 4-4 4 4M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/>',
+  download: '<path d="M12 4v12m-4-4 4 4 4-4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/>',
+  undo: '<path d="m8 5-5 5 5 5m-4-5h11a5 5 0 0 1 0 10h-3"/>',
+  redo: '<path d="m16 5 5 5-5 5m4-5H9a5 5 0 0 0 0 10h3"/>',
+  cursor: '<path d="m5 3 5.1 17 2.9-7 7-2.9L5 3z"/>',
+  scan: '<path d="M3 8V5a2 2 0 0 1 2-2h3m8 0h3a2 2 0 0 1 2 2v3m0 8v3a2 2 0 0 1-2 2h-3m-8 0H5a2 2 0 0 1-2-2v-3M3 12h18"/>',
+  sliders: '<path d="M4 7h7m4 0h5M4 17h3m4 0h9"/><circle cx="13" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
+  reshape: '<path d="M5 3c9 4 5 14 0 18M19 3c-9 4-5 14 0 18M3 12h5m8 0h5m-15-2 2 2-2 2m12-4-2 2 2 2"/>',
+  expand: '<path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5M3 3l5 5m13-5-5 5M3 21l5-5m13 5-5-5"/>',
+  fill: '<path d="m13 3 8 8-8.5 8.5a2 2 0 0 1-2.8 0L4 14a2 2 0 0 1 0-2.8L12 3m-3 0 5 5M5 12h15m1 3c-2 2-2 3-2 4a2 2 0 1 0 4 0c0-1 0-2-2-4z"/>',
+  outfit: '<path d="m8 4-5 3 2 5 3-1v9h8v-9l3 1 2-5-5-3a4 4 0 0 1-8 0z"/>',
+  pose: '<circle cx="12" cy="4" r="2"/><path d="m4 10 8-2 8 2m-8-2v6m0 0-5 7m5-7 5 7"/>',
+  image: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m3 18 5-4 3 2 4-5 6 6"/>',
+  video: '<rect x="3" y="5" width="13" height="14" rx="2"/><path d="m16 9 5-3v12l-5-3"/>',
+  compare: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 3v18m2-12h4m-4 3h4m-4 3h4"/>',
+  fit: '<path d="M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4"/><rect x="8" y="8" width="8" height="8" rx="1"/>',
+  minus: '<path d="M5 12h14"/>',
+  plus: '<path d="M5 12h14m-7-7v14"/>',
+  sparkles: '<path d="M11 3c.7 4.9 2.1 6.3 7 7-4.9.7-6.3 2.1-7 7-.7-4.9-2.1-6.3-7-7 4.9-.7 6.3-2.1 7-7zm8 11v6m-3-3h6M4 15v5m-2.5-2.5h5"/>',
+  history: '<path d="M3 11a9 9 0 1 1 2.6 7.4M3 5v6h6m3-4v5l3 2"/>',
+  lock: '<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/>',
+  arrow: '<path d="M5 12h14m-6-6 6 6-6 6"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1"/>',
+  texture: '<path d="M4 7h16M4 12h16M4 17h16M8 4v16m8-16v16"/>',
+  close: '<path d="m6 6 12 12M18 6 6 18"/>',
+  trim: '<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="m8 8 12 12M8 16 20 4"/>',
+  check: '<path d="m5 12 4 4L19 6"/>'
+};
+export function icon(name) {
+  return '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">' + (drawings[name] || '') + '</svg>';
+}

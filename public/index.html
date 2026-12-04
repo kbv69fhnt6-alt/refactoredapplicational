@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#181a17">
+<title>Formroom Studio — Photo & Video Editor</title>
+<link rel="icon" href="/assets/favicon.webp" type="image/webp">
+<link rel="stylesheet" href="/studio.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="wordmark" href="/" aria-label="Formroom Studio"><span class="logo" data-icon="logo"></span>formroom<span class="wordmark-period">.</span></a>
+  <span class="top-divider"></span>
+  <span class="product">PHOTO & VIDEO STUDIO</span>
+  <div class="top-actions">
+    <span class="local-status"><i></i> Local workspace</span>
+    <button id="help" class="icon-button help" title="Studio help" aria-label="Studio help" data-icon="help"></button>
+    <button id="export" class="primary"><span data-icon="download"></span> Export</button>
+  </div>
+</header>
+
+<main>
+  <div class="project-bar">
+    <div class="project-name">
+      <span class="project-icon" data-icon="folder"></span>
+      <div><div class="eyebrow">CURRENT PROJECT</div><h1><button id="project-title" title="Rename project">Sandstone Editorial <span data-icon="chevronDown"></span></button></h1></div>
+    </div>
+    <div class="project-actions">
+      <button id="undo" class="icon-button" title="Undo (Ctrl+Z)" aria-label="Undo" data-icon="undo" disabled></button>
+      <button id="redo" class="icon-button" title="Redo (Ctrl+Shift+Z)" aria-label="Redo" data-icon="redo" disabled></button>
+      <div class="divider"></div>
+      <button id="upload" class="secondary"><span data-icon="upload"></span> Import media</button>
+    </div>
+  </div>
+
+  <div class="studio">
+    <nav id="tool-rail" class="tool-rail" aria-label="Editing tools"></nav>
+
+    <section class="work-area" aria-label="Photo and video workspace">
+      <div class="canvas-bar">
+        <div class="canvas-label"><span data-icon="image"></span><span id="canvas-type">Image canvas</span><span class="canvas-separator"></span><span class="source-pill" id="source-pill">ORIGINAL</span></div>
+        <div class="canvas-actions">
+          <button class="icon-button" id="compare" title="Compare with original" aria-label="Compare with original" aria-pressed="false" data-icon="compare"></button>
+          <button class="icon-button" id="fit" title="Fit to canvas" aria-label="Fit to canvas" data-icon="fit"></button>
+        </div>
+      </div>
+      <div class="stage" id="stage">
+        <div class="stage-meta" id="stage-meta"></div>
+        <div class="artboard" id="artboard">
+          <canvas id="canvas" aria-label="Image editing preview"></canvas>
+          <video id="video" controls playsinline hidden></video>
+          <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+        </div>
+        <div class="zoom-controls">
+          <button id="zoom-out" title="Zoom out" aria-label="Zoom out" data-icon="minus"></button>
+          <button id="zoom-reset" title="Reset zoom">100%</button>
+          <button id="zoom-in" title="Zoom in" aria-label="Zoom in" data-icon="plus"></button>
+        </div>
+      </div>
+      <section class="prompt-area" aria-label="Prompt editor">
+        <div class="prompt-heading"><span class="prompt-mark" data-icon="sparkles"></span><h2>Prompt editor</h2><span class="prompt-description">Describe an edit for your image</span></div>
+        <form id="prompt-form" class="prompt-form">
+          <input id="prompt" name="prompt" type="text" maxlength="1200" aria-label="Describe your edit" placeholder="e.g. Warm the tones and bring out the fabric texture…">
+          <button type="submit" class="primary"><span data-icon="sparkles"></span> Apply edit</button>
+        </form>
+      </section>
+    </section>
+
+    <aside class="inspector" aria-label="Inspector">
+      <div class="tabs" role="tablist" aria-label="Inspector tabs">
+        <button id="tab-inspect" role="tab" aria-controls="inspector-content" aria-selected="true"><span data-icon="scan"></span> Inspector</button>
+        <button id="tab-history" role="tab" aria-controls="inspector-content" aria-selected="false"><span data-icon="history"></span> History</button>
+      </div>
+      <div id="inspector-content" class="inspector-content" role="tabpanel" aria-labelledby="tab-inspect"></div>
+    </aside>
+  </div>
+
+  <section class="media-tray" aria-labelledby="media-heading">
+    <div class="tray-heading"><h2 id="media-heading">Project media</h2><span id="media-count">01</span></div>
+    <div class="media-list" id="media-list"></div>
+  </section>
+</main>
+
+<footer><span><i></i> <span id="status">Ready to edit</span></span><span><span data-icon="lock"></span> <span id="privacy">Media stays on this device</span></span></footer>
+<input type="file" id="file-input" accept="image/*,video/*" multiple hidden>
+<dialog id="dialog"><div id="dialog-content"></div></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="/studio.js"></script>
+</body>
+</html>
